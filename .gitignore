@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Environment variables (SECRETS)
+.env
+client/.env
+server/.env
+
+# Production builds
+client/build/
+dist/
+
+# Uploaded media files
+server/uploads/featured/*
+!server/uploads/featured/.gitkeep
+server/uploads/content/*
+!server/uploads/content/.gitkeep
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
