@@ -3,8 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
 function AdminLoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('admin@nokotech.com');
+  const [password, setPassword] = useState('admin123');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -81,6 +81,21 @@ function AdminLoginPage() {
           <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}>
             Authorized editorial staff and system administrators only
           </p>
+        </div>
+
+        {/* Demo Credentials Helper Pill */}
+        <div
+          style={{
+            backgroundColor: 'var(--color-primary-light)',
+            color: 'var(--color-primary-dark)',
+            padding: '10px 14px',
+            borderRadius: 'var(--radius-md)',
+            fontSize: 'var(--text-xs)',
+            marginBottom: '20px',
+            textAlign: 'center',
+          }}
+        >
+          <strong>Demo Login:</strong> admin@nokotech.com / admin123
         </div>
 
         {/* Error Alert Box */}
