@@ -3,6 +3,7 @@ const router = express.Router();
 const {
   getAuthors,
   getAuthorById,
+  getAuthorByUsername,
   createAuthor,
   updateAuthor,
   deleteAuthor,
@@ -11,6 +12,7 @@ const { protect } = require('../middleware/authMiddleware');
 
 // Public routes
 router.get('/', getAuthors);
+router.get('/username/:username', getAuthorByUsername);
 router.get('/:id', getAuthorById);
 
 // Admin protected routes

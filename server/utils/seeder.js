@@ -2,11 +2,10 @@ const mongoose = require('mongoose');
 const dotenv = require('dotenv');
 const dns = require('dns');
 
-// Fix for Windows querySrv DNS resolution on MongoDB Atlas clusters
 try {
   dns.setServers(['8.8.8.8', '8.8.4.4', '1.1.1.1']);
 } catch (e) {
-  console.log('[DNS note]: Using default system DNS');
+  // Use default system DNS if override is unavailable
 }
 
 dotenv.config({ path: __dirname + '/../.env' });
@@ -14,6 +13,7 @@ dotenv.config({ path: __dirname + '/../.env' });
 const User = require('../models/User');
 const Category = require('../models/Category');
 const Author = require('../models/Author');
+const Tag = require('../models/Tag');
 const Article = require('../models/Article');
 
 const seedData = async () => {
@@ -22,232 +22,332 @@ const seedData = async () => {
     await mongoose.connect(process.env.MONGODB_URI);
     console.log('[Connected to Database]');
 
-    // Clear existing data
-    console.log('[Purging existing collections...]');
     await User.deleteMany();
     await Category.deleteMany();
     await Author.deleteMany();
+    await Tag.deleteMany();
     await Article.deleteMany();
 
-    // 1. Create Default Admin User
-    console.log('[Creating Administrator User...]');
+    // 1. Default Admin User (use env password if provided, otherwise dev default)
+    const adminEmail = process.env.ADMIN_EMAIL || 'admin@nokotech.com';
+    const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
     const adminUser = await User.create({
-      name: 'System Administrator',
-      email: 'admin@techpulse.com',
-      password: 'admin123', // Will be hashed by userSchema.pre('save')
+      name: 'Navin Kumar (Admin)',
+      email: adminEmail,
+      password: adminPassword,
       role: 'superadmin',
     });
-    console.log(`✓ Admin created: ${adminUser.email} (Password: admin123)`);
+    console.log(`Admin user created: ${adminUser.email}`);
 
-    // 2. Create the 7 Official Categories
-    console.log('[Creating 7 Core Technology Categories...]');
+    // 2. Seven Official Categories
     const categories = await Category.create([
       {
         name: 'Software Development',
         slug: 'software-development',
-        icon: '💻',
-        description: 'Architecture, design patterns, algorithms, and clean coding best practices.',
+        icon: '',
+        description: 'Software architecture, design patterns, maintainable codebases, and engineering workflows.',
       },
       {
         name: 'Artificial Intelligence & Machine Learning',
         slug: 'artificial-intelligence-machine-learning',
-        icon: '🤖',
-        description: 'Neural networks, generative AI, LLM fine-tuning, and machine learning pipelines.',
+        icon: '',
+        description: 'Applied machine learning pipelines, model evaluation, vector retrieval, and data systems.',
       },
       {
         name: 'Web and Mobile App Development',
         slug: 'web-and-mobile-app-development',
-        icon: '🌐',
-        description: 'Modern full-stack web engineering, React frameworks, and cross-platform mobile apps.',
-      },
-      {
-        name: 'Cloud Computing',
-        slug: 'cloud-computing',
-        icon: '☁️',
-        description: 'Cloud native infrastructure, serverless architectures, Kubernetes, and DevOps.',
-      },
-      {
-        name: 'Cybersecurity',
-        slug: 'cybersecurity',
-        icon: '🔒',
-        description: 'Enterprise security, identity management, zero-trust architectures, and encryption.',
+        icon: '',
+        description: 'Modern React web applications, responsive interfaces, and cross-platform mobile engineering.',
       },
       {
         name: 'Technology & Innovation',
         slug: 'technology-and-innovation',
-        icon: '💡',
-        description: 'Emerging tech breakthroughs, quantum computing, IoT, and edge infrastructure.',
+        icon: '',
+        description: 'Practical technology adoption, edge platforms, developer tooling, and engineering modernization.',
+      },
+      {
+        name: 'Cybersecurity',
+        slug: 'cybersecurity',
+        icon: '',
+        description: 'Application security, zero-trust API authentication, encryption standards, and threat defense.',
+      },
+      {
+        name: 'Cloud Computing',
+        slug: 'cloud-computing',
+        icon: '',
+        description: 'Cloud infrastructure, container orchestration, serverless workloads, and site reliability.',
       },
       {
         name: 'Industry Insights',
         slug: 'industry-insights',
-        icon: '📊',
-        description: 'SaaS market trends, engineering leadership, tech team scaling, and corporate strategy.',
+        icon: '',
+        description: 'Enterprise engineering culture, product delivery benchmarks, and technology leadership trends.',
       },
     ]);
-    console.log(`✓ Created ${categories.length} categories.`);
+    console.log(`Created ${categories.length} categories.`);
 
-    // 3. Create Authors
-    console.log('[Creating Technology Authors...]');
+    // 3. Seven Official Authors (consistent usernames, avatars, bios, and ownership)
     const authors = await Author.create([
       {
-        name: 'Rahul Sharma',
-        email: 'rahul@techpulse.com',
-        role: 'Staff Software Architect',
-        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
-        bio: 'Over 12 years designing high-throughput distributed microservices and micro-frontends. Specializes in Node.js event-loop optimization and React internals.',
-        twitter: 'https://twitter.com/rahulsharma',
-        linkedin: 'https://linkedin.com/in/rahulsharma',
-        github: 'https://github.com/rahulsharma',
+        name: 'Babu Mani',
+        username: 'babumani',
+        email: 'babumani@nokotech.com',
+        role: 'Principal Software Architect',
+        avatar: '/images/authors/babu-mani.jpg',
+        bio: 'Focuses on modular frontend platforms, clean domain boundaries, and long-term maintainability across large engineering teams.',
+        linkedin: 'https://linkedin.com',
+        github: 'https://github.com',
       },
       {
-        name: 'Priya Sundaram',
-        email: 'priya@techpulse.com',
-        role: 'Principal AI Scientist',
-        avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=300&q=80',
-        bio: 'PhD in Computer Science. Researches retrieval-augmented generation (RAG), vector indexing algorithms, and enterprise AI safety guardrails.',
-        twitter: 'https://twitter.com/priyasundaram',
-        linkedin: 'https://linkedin.com/in/priyasundaram',
-        github: 'https://github.com/priyasundaram',
+        name: 'Harikaran Sasi',
+        username: 'harikaransasi',
+        email: 'harikaransasi@nokotech.com',
+        role: 'Lead AI & Machine Learning Engineer',
+        avatar: '/images/authors/harikaran-sasi.jpg',
+        bio: 'Designs reliable information retrieval pipelines, document indexing workflows, and measurable evaluation harnesses for ML systems.',
+        linkedin: 'https://linkedin.com',
+        github: 'https://github.com',
       },
       {
-        name: 'Karthik Raja',
-        email: 'karthik@techpulse.com',
-        role: 'Security Engineering Lead',
-        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
-        bio: 'Specialist in Kubernetes zero-trust mesh architectures, mutual TLS authentication, and cryptographic token verification pipelines.',
-        twitter: 'https://twitter.com/karthikraja',
-        linkedin: 'https://linkedin.com/in/karthikraja',
-        github: 'https://github.com/karthikraja',
+        name: 'Navin Kumar',
+        username: 'navinkumar',
+        email: 'navinkumar@nokotech.com',
+        role: 'Full-Stack & Mobile Systems Lead',
+        avatar: '/images/authors/navin-kumar.jpg',
+        bio: 'Builds responsive MERN stack web applications and cross-platform mobile experiences with a focus on performance and accessibility.',
+        linkedin: 'https://linkedin.com',
+        github: 'https://github.com',
+      },
+      {
+        name: 'Mahesh',
+        username: 'mahesh',
+        email: 'mahesh@nokotech.com',
+        role: 'Principal Cloud & DevOps Architect',
+        avatar: '/images/authors/mahesh.jpg',
+        bio: 'Specializes in multi-region cloud deployments, container orchestration, infrastructure automation, and resilience testing.',
+        linkedin: 'https://linkedin.com',
+        github: 'https://github.com',
+      },
+      {
+        name: 'Sriram',
+        username: 'sriram',
+        email: 'sriram@nokotech.com',
+        role: 'Cybersecurity & Infrastructure Lead',
+        avatar: '/images/authors/sriram.jpg',
+        bio: 'Works on API authentication hardening, transport encryption, secret management, and defensive security auditing.',
+        linkedin: 'https://linkedin.com',
+        github: 'https://github.com',
+      },
+      {
+        name: 'Gokul',
+        username: 'gokul',
+        email: 'gokul@nokotech.com',
+        role: 'Technology & Innovation Strategist',
+        avatar: '/images/authors/gokul.jpg',
+        bio: 'Researches emerging developer platforms, edge compute runtimes, and practical architectural modernization paths.',
+        linkedin: 'https://linkedin.com',
+        github: 'https://github.com',
+      },
+      {
+        name: 'Yogesh',
+        username: 'yogesh',
+        email: 'yogesh@nokotech.com',
+        role: 'Engineering Insights & Strategy Editor',
+        avatar: '/images/authors/yogesh.jpg',
+        bio: 'Analyzes engineering productivity metrics, platform team topologies, and enterprise software delivery trends.',
+        linkedin: 'https://linkedin.com',
+        github: 'https://github.com',
       },
     ]);
-    console.log(`✓ Created ${authors.length} authors.`);
+    console.log(`Created ${authors.length} authors.`);
 
-    // Map categories by slug for convenience
-    const allCats = await Category.find();
-    const catMap = {};
-    allCats.forEach((c) => {
-      catMap[c.slug] = c._id;
-    });
+    // 4. Tags
+    const tags = await Tag.create([
+      { name: 'React', slug: 'react' },
+      { name: 'Node.js', slug: 'nodejs' },
+      { name: 'Machine Learning', slug: 'machine-learning' },
+      { name: 'Cloud Native', slug: 'cloud-native' },
+      { name: 'Cybersecurity', slug: 'cybersecurity' },
+      { name: 'Mobile Engineering', slug: 'mobile-engineering' },
+      { name: 'Architecture', slug: 'architecture' },
+      { name: 'Engineering Leadership', slug: 'engineering-leadership' },
+    ]);
 
-    // Helper to find category ID safely
-    const getCatId = (keyword) => {
-      const match = allCats.find((c) => c.slug.includes(keyword) || c.name.toLowerCase().includes(keyword));
-      return match ? match._id : allCats[0]._id;
-    };
+    const catBySlug = Object.fromEntries(categories.map((c) => [c.slug, c._id]));
+    const authorByUsername = Object.fromEntries(authors.map((a) => [a.username, a._id]));
+    const tagBySlug = Object.fromEntries(tags.map((t) => [t.slug, t._id]));
 
-    // 4. Create Initial Published Articles
-    console.log('[Creating Published Articles...]');
+    // 5. Realistic Articles across all 7 categories and 7 authors (+ 1 draft & 1 scheduled)
     const articles = await Article.create([
       {
-        title: 'Architecting Scalable Micro-Frontends with React and Webpack Module Federation',
-        slug: 'architecting-scalable-micro-frontends-react',
+        title: 'Modular Architecture Patterns for Growing React Codebases',
+        slug: 'modular-architecture-patterns-for-growing-react-codebases',
         excerpt:
-          'How modern enterprise engineering teams decouple massive monolithic single-page applications into independently deployable, modular React domains.',
-        content: `<h2>1. The Problem with Large Frontend Monoliths</h2><p>As frontend codebases swell past 500,000 lines of code, CI/CD pipeline durations soar, release coordination becomes painful, and teams frequently block one another during release cuts.</p><p>Micro-frontends solve this by extending microservices principles into the browser layer.</p><h2>2. Webpack Module Federation in Practice</h2><p>Module Federation enables dynamic runtime sharing of dependency chunks without compiling everything into a single artifact.</p>`,
-        featuredImage:
-          'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80',
-        category: getCatId('software'),
-        author: authors[0]._id,
+          'How engineering teams structure shared UI primitives, feature folders, and API service layers to keep large React applications maintainable.',
+        content: `<h2>1. Why Feature Boundaries Matter</h2><p>As a React application grows past a dozen pages, grouping files strictly by technical type makes related changes harder to trace. Separating shared design primitives from domain-specific modules keeps pull requests focused and predictable.</p><h2>2. Separating Transport From State</h2><p>Routing all HTTP calls through a single request helper ensures consistent authentication headers, clean error messages, and effortless base-URL switching between local development and production.</p><h2>3. Practical Checklist for Teams</h2><p>Keep route definitions declarative, isolate reusable UI components, and document API payload contracts alongside service modules.</p>`,
+        featuredImage: '/images/articles/software-development.jpg',
+        category: catBySlug['software-development'],
+        author: authorByUsername['babumani'],
+        tags: [tagBySlug['react'], tagBySlug['architecture']],
         status: 'published',
         isFeatured: true,
-        readTime: 7,
-        publishedAt: new Date('2026-11-15T09:00:00Z'),
+        views: 1420,
+        publishedAt: new Date('2026-11-28T09:00:00Z'),
         seo: {
-          metaTitle: 'Micro-Frontends with React and Module Federation',
-          metaDescription: 'Complete architecture guide to decoupling React SPAs with Webpack Module Federation.',
+          metaTitle: 'Modular Architecture Patterns for Growing React Codebases',
+          metaDescription: 'Practical guidelines for structuring scalable React applications with clean service and component boundaries.',
         },
       },
       {
-        title: 'Building Production-Ready Retrieval-Augmented Generation (RAG) Systems with Vector Databases',
-        slug: 'building-production-ready-rag-systems',
+        title: 'Evaluating Hybrid Search Pipelines for Enterprise Knowledge Bases',
+        slug: 'evaluating-hybrid-search-pipelines-for-enterprise-knowledge-bases',
         excerpt:
-          'A practical guide to implementing hybrid semantic search, context window chunking, and embedding reranking for enterprise LLM applications.',
-        content: `<h2>1. Why Vector Embeddings Need Hybrid Search</h2><p>Pure vector cosine distance often fails on domain-specific keywords and serial numbers. Production RAG pipelines blend sparse BM25 keyword search with dense embedding vectors.</p><h2>2. Reranking Pipelines</h2><p>Cross-encoders evaluate the top 50 retrieved chunks to guarantee contextual relevance before prompting the LLM.</p>`,
-        featuredImage:
-          'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=800&q=80',
-        category: getCatId('artificial'),
-        author: authors[1]._id,
+          'Combining keyword matching with vector similarity scoring to improve precision on technical documentation and internal support portals.',
+        content: `<h2>1. Limits of Single-Method Retrieval</h2><p>Pure keyword search struggles when users phrase questions differently from documentation headings, while pure semantic vectors can miss exact error codes and product identifiers.</p><h2>2. Blending Sparse and Dense Scores</h2><p>Running lexical filtering alongside dense embeddings and normalizing scores before ranking gives engineers reliable recall across both acronyms and conceptual queries.</p><h2>3. Measuring Retrieval Quality</h2><p>Track top-5 precision and click-through feedback on real queries before tuning chunk sizes or re-ranking thresholds.</p>`,
+        featuredImage: '/images/articles/ai-ml.jpg',
+        category: catBySlug['artificial-intelligence-machine-learning'],
+        author: authorByUsername['harikaransasi'],
+        tags: [tagBySlug['machine-learning'], tagBySlug['architecture']],
         status: 'published',
         isFeatured: true,
-        readTime: 9,
-        publishedAt: new Date('2026-11-12T14:30:00Z'),
+        views: 1290,
+        publishedAt: new Date('2026-11-25T11:30:00Z'),
         seo: {
-          metaTitle: 'Production-Ready RAG Architectures with Vector Databases',
-          metaDescription: 'Implement enterprise retrieval-augmented generation with vector embeddings and rerankers.',
+          metaTitle: 'Hybrid Search Pipelines for Enterprise Knowledge Bases',
+          metaDescription: 'Improve technical search precision by combining lexical indexing and vector similarity.',
         },
       },
       {
-        title: 'Zero-Trust Cloud Security: Implementing Mutual TLS and Ephemeral JWT Tokens in Express.js',
-        slug: 'zero-trust-cloud-security-express-jwt',
+        title: 'Building Responsive Web and Mobile Workflows With Shared API Contracts',
+        slug: 'building-responsive-web-and-mobile-workflows-with-shared-api-contracts',
         excerpt:
-          'Fortify your Node.js microservices against man-in-the-middle exploits by enforcing strict service-to-service identity checks and cryptographic key rotation.',
-        content: `<h2>1. Beyond Perimeter Firewalls</h2><p>Zero-trust mandates that no network packet inside a virtual private cloud is trusted implicitly. Every request must present valid mTLS client certificates.</p><h2>2. Short-Lived Token Lifecycles</h2><p>Tokens should expire within 15 minutes, paired with encrypted refresh cookies stored in Redis.</p>`,
-        featuredImage:
-          'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=800&q=80',
-        category: getCatId('cyber'),
-        author: authors[2]._id,
+          'Designing REST endpoints, pagination envelopes, and media upload pipelines that serve both desktop browsers and mobile clients cleanly.',
+        content: `<h2>1. Consistent Pagination and Filtering</h2><p>Returning uniform metadata fields such as total counts, current page, and total pages lets both web tables and mobile infinite lists render accurately without client-side guesswork.</p><h2>2. Media Optimization Across Viewports</h2><p>Use responsive aspect ratios, lazy image loading, and validated upload limits so mobile readers on constrained networks receive fast page loads.</p><h2>3. Shared Validation Rules</h2><p>Mirror field length constraints and clear status messages between client forms and Express middleware.</p>`,
+        featuredImage: '/images/articles/web-mobile-dev.jpg',
+        category: catBySlug['web-and-mobile-app-development'],
+        author: authorByUsername['navinkumar'],
+        tags: [tagBySlug['react'], tagBySlug['mobile-engineering'], tagBySlug['nodejs']],
         status: 'published',
         isFeatured: true,
-        readTime: 6,
-        publishedAt: new Date('2026-11-10T11:15:00Z'),
+        views: 1185,
+        publishedAt: new Date('2026-11-22T10:15:00Z'),
         seo: {
-          metaTitle: 'Zero-Trust Cloud Security in Node.js & Express',
-          metaDescription: 'Secure your microservices with mutual TLS and ephemeral JWT token architectures.',
+          metaTitle: 'Shared API Contracts for Web and Mobile Apps',
+          metaDescription: 'Design REST APIs and responsive UIs that work reliably across desktop and mobile.',
         },
       },
       {
-        title: 'Optimizing Node.js Event Loop Throughput: Diagnosing Blocked Threads and Memory Leaks',
-        slug: 'optimizing-nodejs-event-loop-throughput',
+        title: 'Hardening Express.js APIs with Strict CORS, Helmet, and JWT Guards',
+        slug: 'hardening-expressjs-apis-with-strict-cors-helmet-and-jwt-guards',
         excerpt:
-          'Deep dive into Node.js libuv threadpool performance, profiling heap dumps with Chrome DevTools, and resolving high latency micro-spikes.',
-        content: `<h2>1. Understanding the 6 Event Loop Phases</h2><p>From timers and pending callbacks to poll and check phases, synchronous blocking in any phase starves network throughput across all connections.</p><h2>2. Heap Dump Analysis</h2><p>Using v8 heap profiling snapshots to isolate uncollected closure references.</p>`,
-        featuredImage:
-          'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80',
-        category: getCatId('software'),
-        author: authors[0]._id,
+          'A practical security checklist for MERN stack backends covering environment secrets, bearer token validation, and safe file upload filters.',
+        content: `<h2>1. Explicit Cross-Origin Policies</h2><p>Production APIs should whitelist exact frontend origins from environment configuration rather than leaving wildcard access open across every route.</p><h2>2. Protecting Administrative Endpoints</h2><p>Every content mutation route must verify bearer tokens via middleware before touching MongoDB models, and password hashes should stay excluded from default queries.</p><h2>3. Safe File Uploads</h2><p>Validate both file extensions and MIME types, enforce maximum byte limits, and sanitize upload paths before persisting media.</p>`,
+        featuredImage: '/images/articles/cybersecurity.jpg',
+        category: catBySlug['cybersecurity'],
+        author: authorByUsername['sriram'],
+        tags: [tagBySlug['cybersecurity'], tagBySlug['nodejs']],
         status: 'published',
         isFeatured: false,
-        readTime: 8,
-        publishedAt: new Date('2026-11-08T16:45:00Z'),
+        views: 980,
+        publishedAt: new Date('2026-11-18T14:00:00Z'),
+        seo: {
+          metaTitle: 'Hardening Express.js APIs with CORS and JWT',
+          metaDescription: 'Essential security practices for Node.js and Express REST backends.',
+        },
       },
       {
-        title: 'The Evolution of Cross-Platform Engineering: Comparing React Native Fabric and Flutter 3',
-        slug: 'react-native-fabric-vs-flutter-3',
+        title: 'Deploying Zero-Downtime MERN Workloads Across Vercel and Render',
+        slug: 'deploying-zero-downtime-mern-workloads-across-vercel-and-render',
         excerpt:
-          'An in-depth benchmark analysis of JSI bridgeless rendering, Hermes garbage collection cycles, and native GPU rendering pipelines.',
-        content: `<h2>1. Bridgeless JSI Architecture</h2><p>JavaScript Interface (JSI) replaces legacy JSON serialized asynchronous bridges with direct C++ memory pointers, allowing 120 FPS animations on mobile devices.</p>`,
-        featuredImage:
-          'https://images.unsplash.com/photo-1551650975-87deedd944c3?auto=format&fit=crop&w=800&q=80',
-        category: getCatId('mobile'),
-        author: authors[1]._id,
+          'Configuring production environment variables, health checks, MongoDB Atlas networking, and SPA rewrites for reliable cloud hosting.',
+        content: `<h2>1. Separating Frontend and API Runtimes</h2><p>Serving static React bundles on a global CDN like Vercel while running the Express API on Render keeps builds independent and easy to scale.</p><h2>2. Health Checks and Cold Starts</h2><p>Expose a dedicated health endpoint that reports database readiness without crashing the process if an environment variable needs rotation.</p><h2>3. Client-Side Routing Rewrites</h2><p>Always configure SPA fallback rewrites on static hosts so direct visits to nested article URLs resolve cleanly.</p>`,
+        featuredImage: '/images/articles/cloud-computing.jpg',
+        category: catBySlug['cloud-computing'],
+        author: authorByUsername['mahesh'],
+        tags: [tagBySlug['cloud-native'], tagBySlug['nodejs']],
         status: 'published',
         isFeatured: false,
-        readTime: 6,
-        publishedAt: new Date('2026-11-05T08:20:00Z'),
+        views: 1120,
+        publishedAt: new Date('2026-11-15T08:45:00Z'),
+        seo: {
+          metaTitle: 'Deploying MERN Applications on Vercel and Render',
+          metaDescription: 'Production checklist for deploying React and Express apps with MongoDB Atlas.',
+        },
       },
       {
-        title: 'Multi-Region Kubernetes Deployments: Achieving Active-Active High Availability on AWS and Azure',
-        slug: 'multi-region-kubernetes-deployments',
+        title: 'How Edge Caching and Lightweight Tooling Accelerate Modern Publishing',
+        slug: 'how-edge-caching-and-lightweight-tooling-accelerate-modern-publishing',
         excerpt:
-          'Design blueprints for global traffic management with Route53, cross-cluster mesh orchestration using Istio, and state replication challenges.',
-        content: `<h2>1. Geo-DNS Routing Strategies</h2><p>Latency-based DNS routing with health-check automatic failover guarantees 99.999% uptime across catastrophic cloud data-center outages.</p>`,
-        featuredImage:
-          'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80',
-        category: getCatId('cloud'),
-        author: authors[2]._id,
+          'Exploring practical engineering innovations that shorten build times, reduce server latency, and improve reader retention on content platforms.',
+        content: `<h2>1. Rethinking Publishing Latency</h2><p>Readers expect technical documentation and engineering blogs to load instantaneously regardless of region. Caching static assets close to users dramatically cuts time-to-first-byte.</p><h2>2. Incremental Improvements Over Full Rewrites</h2><p>Adopting focused upgrades—such as structured database indexes and lean CSS tokens—delivers measurable speed gains without disrupting active teams.</p>`,
+        featuredImage: '/images/articles/technology-innovation.jpg',
+        category: catBySlug['technology-and-innovation'],
+        author: authorByUsername['gokul'],
+        tags: [tagBySlug['architecture'], tagBySlug['cloud-native']],
         status: 'published',
         isFeatured: false,
-        readTime: 10,
-        publishedAt: new Date('2026-11-01T12:00:00Z'),
+        views: 845,
+        publishedAt: new Date('2026-11-11T12:20:00Z'),
+        seo: {
+          metaTitle: 'Edge Caching and Lightweight Tooling in Publishing',
+          metaDescription: 'Practical performance innovations for modern web publishing platforms.',
+        },
+      },
+      {
+        title: 'Measuring Developer Productivity Without Vanity Metrics',
+        slug: 'measuring-developer-productivity-without-vanity-metrics',
+        excerpt:
+          'Why high-performing engineering organizations track deployment reliability, review turnaround, and defect recovery instead of raw commit counts.',
+        content: `<h2>1. Moving Beyond Output Volume</h2><p>Counting lines of code or daily commits incentivizes fragmented changes rather than thoughtful architecture. Balanced teams look at lead time for changes and production stability.</p><h2>2. Documentation as a Force Multiplier</h2><p>Clear internal engineering blogs and post-incident writeups reduce onboarding friction and prevent teams from repeating solved mistakes.</p>`,
+        featuredImage: '/images/articles/industry-insights.jpg',
+        category: catBySlug['industry-insights'],
+        author: authorByUsername['yogesh'],
+        tags: [tagBySlug['engineering-leadership']],
+        status: 'published',
+        isFeatured: false,
+        views: 910,
+        publishedAt: new Date('2026-11-08T16:10:00Z'),
+        seo: {
+          metaTitle: 'Measuring Developer Productivity Effectively',
+          metaDescription: 'How engineering leaders evaluate software delivery health and team clarity.',
+        },
+      },
+      {
+        title: 'Draft: Optimizing MongoDB Text Indexes for Multi-Field Search',
+        slug: 'optimizing-mongodb-text-indexes-for-multi-field-search',
+        excerpt:
+          'Working notes on compound indexes, weighted text scoring, and query projection tuning in Mongoose schemas.',
+        content: `<h2>1. Designing Weighted Text Indexes</h2><p>Assigning higher weights to article titles than body text helps relevant guides surface at the top of search results without complex external search clusters.</p>`,
+        featuredImage: '/images/articles/software-development.jpg',
+        category: catBySlug['software-development'],
+        author: authorByUsername['babumani'],
+        tags: [tagBySlug['nodejs'], tagBySlug['architecture']],
+        status: 'draft',
+        isFeatured: false,
+        views: 0,
+      },
+      {
+        title: 'Upcoming: Automated Schema Validation Benchmarks in Express 5',
+        slug: 'upcoming-automated-schema-validation-benchmarks',
+        excerpt:
+          'Scheduled overview comparing request payload validation patterns and error formatting strategies for Node.js APIs.',
+        content: `<h2>1. Consistent Validation Envelopes</h2><p>Returning field-level validation feedback simplifies frontend form error handling across complex CMS workflows.</p>`,
+        featuredImage: '/images/articles/technology-innovation.jpg',
+        category: catBySlug['technology-and-innovation'],
+        author: authorByUsername['gokul'],
+        tags: [tagBySlug['nodejs']],
+        status: 'scheduled',
+        scheduledAt: new Date('2027-01-15T09:00:00Z'),
+        isFeatured: false,
+        views: 0,
       },
     ]);
-    console.log(`✓ Created ${articles.length} published articles.`);
 
-    console.log('\n[🎉 DATABASE SEEDING COMPLETED SUCCESSFULLY!]');
+    console.log(`Created ${articles.length} articles.`);
+    console.log('Database seeding completed successfully.');
     process.exit(0);
   } catch (error) {
-    console.error('\n[❌ Database Seeding Error]:', error);
+    console.error('Database seeding error:', error);
     process.exit(1);
   }
 };

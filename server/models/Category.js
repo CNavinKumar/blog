@@ -8,7 +8,7 @@ const categorySchema = new mongoose.Schema(
       required: [true, 'Please provide category name'],
       unique: true,
       trim: true,
-      maxlength: [50, 'Category name cannot exceed 50 characters'],
+      maxlength: [60, 'Category name cannot exceed 60 characters'],
     },
     slug: {
       type: String,
@@ -18,12 +18,12 @@ const categorySchema = new mongoose.Schema(
     },
     description: {
       type: String,
-      maxlength: [200, 'Description cannot exceed 200 characters'],
+      maxlength: [240, 'Description cannot exceed 240 characters'],
       default: '',
     },
     icon: {
       type: String,
-      default: '💻',
+      default: '',
     },
   },
   {
@@ -31,7 +31,6 @@ const categorySchema = new mongoose.Schema(
   }
 );
 
-// Auto-generate URL slug from name if not provided
 categorySchema.pre('save', function (next) {
   if (this.isModified('name') && !this.slug) {
     this.slug = slugify(this.name, { lower: true, strict: true });

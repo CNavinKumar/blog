@@ -5,16 +5,33 @@ const dns = require('dns');
 try {
   dns.setServers(['8.8.8.8', '8.8.4.4', '1.1.1.1']);
 } catch (e) {
-  // Ignore fallback
+  // Ignore DNS override failure on restricted environments
 }
 
+let cachedConnection = null;
+
 const connectDB = async () => {
+  if (cachedConnection && mongoose.connection.readyState === 1) {
+    return cachedConnection;
+  }
+
+  const uri = process.env.MONGODB_URI || process.env.MONGO_URI;
+  if (!uri) {
+    console.warn('[MongoDB Warning]: MONGODB_URI is not configured.');
+    return null;
+  }
+
   try {
-    const conn = await mongoose.connect(process.env.MONGODB_URI);
+    const conn = await mongoose.connect(uri);
+    cachedConnection = conn;
     console.log(`[MongoDB Connected]: Host -> ${conn.connection.host}`);
+    return conn;
   } catch (error) {
     console.error(`[MongoDB Connection Error]: ${error.message}`);
-    process.exit(1);
+    if (!process.env.VERCEL) {
+      process.exit(1);
+    }
+    throw error;
   }
 };
 

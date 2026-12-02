@@ -4,6 +4,7 @@ const {
   getArticles,
   getArticleBySlug,
   getFeaturedArticles,
+  getPopularArticles,
   getRelatedArticles,
   getArticleNavigation,
   getAdminArticles,
@@ -15,19 +16,22 @@ const {
 } = require('../controllers/articleController');
 const { protect } = require('../middleware/authMiddleware');
 
-// Public routes
+// Public collection & highlight routes
 router.get('/', getArticles);
 router.get('/featured', getFeaturedArticles);
-router.get('/:slug', getArticleBySlug);
-router.get('/:slug/related', getRelatedArticles);
-router.get('/:slug/navigation', getArticleNavigation);
+router.get('/popular', getPopularArticles);
 
-// Admin protected routes
+// Admin protected routes (placed above /:slug to avoid any route shadowing)
 router.get('/admin/stats', protect, getDashboardStats);
 router.get('/admin/all', protect, getAdminArticles);
 router.get('/admin/:id', protect, getArticleById);
 router.post('/admin', protect, createArticle);
 router.put('/admin/:id', protect, updateArticle);
 router.delete('/admin/:id', protect, deleteArticle);
+
+// Public single-article routes
+router.get('/:slug', getArticleBySlug);
+router.get('/:slug/related', getRelatedArticles);
+router.get('/:slug/navigation', getArticleNavigation);
 
 module.exports = router;

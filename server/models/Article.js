@@ -35,11 +35,13 @@ const articleSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Category',
       required: [true, 'Please assign a category to the article'],
+      index: true,
     },
     author: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Author',
       required: [true, 'Please assign an author to the article'],
+      index: true,
     },
     tags: [
       {
@@ -56,6 +58,11 @@ const articleSchema = new mongoose.Schema(
     isFeatured: {
       type: Boolean,
       default: false,
+      index: true,
+    },
+    views: {
+      type: Number,
+      default: 0,
       index: true,
     },
     readTime: {
@@ -96,19 +103,18 @@ const articleSchema = new mongoose.Schema(
   }
 );
 
-// Auto-generate slug and calculate reading time before saving
+// Auto-generate slug, reading time, and publication date before saving
 articleSchema.pre('save', function (next) {
-  if (this.isModified('title') && !this.slug) {
+  if (this.isModified('title') && (!this.slug || !this.slug.trim())) {
     this.slug = slugify(this.title, { lower: true, strict: true });
   }
 
-  // Calculate estimated reading time (~200 words per minute)
   if (this.isModified('content') && this.content) {
-    const wordCount = this.content.replace(/<[^>]*>/g, '').split(/\s+/).length;
+    const plainText = this.content.replace(/<[^>]*>/g, ' ').trim();
+    const wordCount = plainText ? plainText.split(/\s+/).length : 1;
     this.readTime = Math.max(1, Math.ceil(wordCount / 200));
   }
 
-  // Set publishedAt timestamp if status changed to published
   if (this.isModified('status') && this.status === 'published' && !this.publishedAt) {
     this.publishedAt = new Date();
   }

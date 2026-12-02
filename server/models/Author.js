@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const slugify = require('slugify');
 
 const authorSchema = new mongoose.Schema(
   {
@@ -7,6 +8,14 @@ const authorSchema = new mongoose.Schema(
       required: [true, 'Please provide author name'],
       trim: true,
       maxlength: [100, 'Author name cannot exceed 100 characters'],
+    },
+    username: {
+      type: String,
+      required: [true, 'Please provide author username'],
+      unique: true,
+      lowercase: true,
+      trim: true,
+      index: true,
     },
     email: {
       type: String,
@@ -22,7 +31,7 @@ const authorSchema = new mongoose.Schema(
     },
     avatar: {
       type: String,
-      default: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
+      default: '/images/authors/navin-kumar.jpg',
     },
     role: {
       type: String,
@@ -46,5 +55,12 @@ const authorSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+
+authorSchema.pre('validate', function (next) {
+  if (!this.username && this.name) {
+    this.username = slugify(this.name, { lower: true, strict: true, replacement: '' });
+  }
+  next();
+});
 
 module.exports = mongoose.model('Author', authorSchema);
