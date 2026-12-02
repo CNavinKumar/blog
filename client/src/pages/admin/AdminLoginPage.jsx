@@ -3,8 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
 function AdminLoginPage() {
-  const [email, setEmail] = useState('admin@nokotech.com');
-  const [password, setPassword] = useState('admin123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -31,6 +31,12 @@ function AdminLoginPage() {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleFillDemoCredentials = () => {
+    setEmail('demo@nokotech.com');
+    setPassword('demo1234');
+    setErrorMessage('');
   };
 
   return (
@@ -83,19 +89,38 @@ function AdminLoginPage() {
           </p>
         </div>
 
-        {/* Demo Credentials Helper Pill */}
+        {/* Demo Login Section */}
         <div
           style={{
-            backgroundColor: 'var(--color-primary-light)',
-            color: 'var(--color-primary-dark)',
-            padding: '10px 14px',
+            backgroundColor: 'var(--color-primary-subtle)',
+            border: '1px solid var(--color-primary-light)',
+            color: 'var(--color-text-primary)',
+            padding: '14px 16px',
             borderRadius: 'var(--radius-md)',
             fontSize: 'var(--text-xs)',
             marginBottom: '20px',
-            textAlign: 'center',
           }}
         >
-          <strong>Demo Login:</strong> admin@nokotech.com / admin123
+          <div style={{ fontWeight: 'var(--font-bold)', color: 'var(--color-primary-dark)', marginBottom: '6px' }}>
+            Demo Login
+          </div>
+          <div style={{ marginBottom: '4px' }}>
+            <strong>Email:</strong> demo@nokotech.com
+          </div>
+          <div style={{ marginBottom: '10px' }}>
+            <strong>Password:</strong> demo1234
+          </div>
+          <button
+            type="button"
+            onClick={handleFillDemoCredentials}
+            className="btn btn-outline"
+            style={{ width: '100%', padding: '8px 12px', fontSize: 'var(--text-xs)', marginBottom: '8px' }}
+          >
+            Use Demo Credentials
+          </button>
+          <div style={{ color: 'var(--color-text-muted)', fontSize: '0.72rem', textAlign: 'center' }}>
+            Demo account for evaluation purposes.
+          </div>
         </div>
 
         {/* Error Alert Box */}
